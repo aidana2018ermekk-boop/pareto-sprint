@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Парето-спринт — Ойын</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Inter:wght@400;500;600;700&display=swap&subset=cyrillic-ext" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#e9eefb,#0f1522);--field:light-dark(#2453e6,#1a3aa8);--card:light-dark(#ffffff,#18202f);
+ --ink:light-dark(#0e1a33,#e8edf8);--muted:light-dark(#55627c,#9aa7c0);--line:light-dark(#d6deef,#2a3448);
+ --acc:#ff5a3c;--ok:light-dark(#0f8a46,#3fd07f);--bad:light-dark(#d42b2b,#ff6b6b);--soft:light-dark(#f2f5fd,#1f2839)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;min-height:100vh}
+.top{background:var(--field);color:#fff;padding:18px max(5vw,16px) 64px;
+ background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:22px 22px}
+.top .in{max-width:620px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font:700 18px/1.1 Unbounded,Inter,sans-serif;letter-spacing:.2px}
+.tag{font-size:13px;opacity:.9;white-space:nowrap;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:8px}
+main{max-width:620px;margin:-48px auto 40px;padding:0 max(4vw,12px)}
+.card{background:var(--card);border-radius:18px;padding:clamp(18px,4vw,30px);box-shadow:0 10px 30px rgba(20,40,110,.14);border:1px solid var(--line)}
+h1{font:700 clamp(26px,6vw,36px)/1.1 Unbounded,Inter,sans-serif;margin:0 0 8px;text-wrap:balance}
+h2{font:600 clamp(18px,4.5vw,22px)/1.3 Inter,sans-serif;margin:6px 0 14px;text-wrap:balance}
+p{margin:0 0 12px}.muted{color:var(--muted)}
+.fig{position:relative;height:180px;margin:8px 0 14px;border-radius:12px;background:var(--soft);overflow:hidden}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 18px}
+.rules div{background:var(--soft);border-radius:12px;padding:10px;text-align:center;font-size:13px;color:var(--muted)}
+.rules b{display:block;font:700 22px/1.2 Unbounded,Inter,sans-serif;color:var(--ink)}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 6px}
+input{width:100%;font:16px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:16px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:700 17px Inter,sans-serif;cursor:pointer;transition:transform .1s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:42px;font-size:14px;padding:0 16px;margin-top:0;width:auto}
+.bar{height:8px;border-radius:8px;background:var(--soft);overflow:hidden;margin:4px 0 14px}
+.bar i{display:block;height:100%;background:var(--acc);width:100%;transition:width 1s linear}
+.meta{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);gap:8px}
+.meta b{color:var(--ink)}
+.box{background:var(--soft);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:15px}
+.box table{width:100%;border-collapse:collapse}
+.box td,.box th{padding:4px 6px;text-align:right;white-space:nowrap}.box td:first-child,.box th:first-child{text-align:left}
+.box th{font-size:13px;color:var(--muted);font-weight:600}
+.f{font-family:"Cambria Math","Times New Roman",serif;font-size:17px;white-space:nowrap}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;min-height:52px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 16px/1.35 Inter,sans-serif;cursor:pointer;display:flex;gap:12px;align-items:center}
+.opt span{flex:none;width:28px;height:28px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--field)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:15px;border-left:4px solid}
+.fb.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.fb.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.fb b{display:block;margin-bottom:2px}
+.score{text-align:center;padding:8px 0 4px}
+.score .big{font:700 clamp(60px,18vw,90px)/1 Unbounded,Inter,sans-serif;color:var(--field)}
+.score .big small{font-size:.35em;color:var(--muted)}
+.who{font:600 20px/1.3 Inter,sans-serif;text-align:center;margin:6px 0 2px}
+.stamp{display:inline-block;border:2px solid var(--acc);color:var(--acc);border-radius:10px;padding:4px 12px;font:700 15px Unbounded,Inter,sans-serif;transform:rotate(-3deg);margin:10px 0}
+.dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
+.dots i{width:22px;height:22px;border-radius:6px;background:var(--bad)}.dots i.y{background:var(--ok)}
+.reset{margin-top:22px;border-top:1px dashed var(--line);padding-top:12px}
+.reset summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:32px}
+.row{display:flex;gap:8px;align-items:center}.row input{flex:1}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <div class="brand">Парето-спринт</div>
+    <div class="tag">8-тақырып · Студенттер ойыны</div>
+  </div>
+</header>
+
+<main>
+<!-- 1. STUDENT START SCREEN -->
+<section id="s-start" class="card">
+ <h1>Зауыт директоры болып көр</h1>
+ <p class="muted">Өндірістік процесс моделі және көп критерийлі оптимизация бойынша жеке онлайн ойын.</p>
+ <div class="fig"><svg id="hero" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid meet" aria-label="Мүмкін шешімдер облысы және Парето шекарасы"></svg></div>
+ <div class="rules"><div><b>10</b>сұрақ</div><div><b>40 с</b>әр сұраққа</div><div><b>3</b>балл / дұрыс</div></div>
+ <form id="f-start">
+  <label for="name">Аты-жөнің</label>
+  <input id="name" autocomplete="name" placeholder="Мысалы: Айгерім Сәрсенова" maxlength="40" required>
+  <label for="grp">Тобың</label>
+  <input id="grp" placeholder="Мысалы: ИС-22-1" maxlength="20" required>
+  <button class="btn" id="go" type="submit">Ойынды бастау</button>
+ </form>
+ <p class="muted" style="font-size:13px;margin-top:12px">Нәтижелерің тікелей мұғалімнің жүйесіне жіберіледі. Сұрақтар әр студентке әр түрлі ретпен келеді.</p>
+</section>
+
+<!-- 2. QUIZ SCREEN -->
+<section id="s-q" class="card hide" aria-live="polite">
+ <div class="meta"><span>Сұрақ <b id="qn">1</b> / 10</span><span>Балл: <b id="pts">0</b></span><span>⏱ <b id="tm">40</b> с</span></div>
+ <div class="bar"><i id="tbar"></i></div>
+ <h2 id="qt"></h2>
+ <div id="qx"></div>
+ <div class="opts" id="opts"></div>
+ <div id="fb"></div>
+ <button class="btn hide" id="next" type="button">Келесі сұрақ</button>
+</section>
+
+<!-- 3. STUDENT END SCREEN -->
+<section id="s-end" class="card hide">
+ <div class="score"><div class="muted">Сенің нәтижең</div><div class="big"><span id="fin">0</span><small> / 30</small></div></div>
+ <div class="who" id="who"></div>
+ <div style="text-align:center"><span class="muted" id="grpOut"></span><br><span class="stamp" id="code"></span></div>
+ <div class="dots" id="dots"></div>
+ <p style="text-align:center" id="stat"></p>
+ <div id="sync-status" class="box" style="text-align:center;font-size:14px;color:var(--ok);font-weight:600">✓ Нәтиже мұғалім жүйесіне сақталды</div>
+ <details class="reset"><summary>Қайта тапсыруға рұқсат алу (тек мұғалім кодымен)</summary>
+  <div class="row" style="margin-top:8px"><input id="pin" type="password" inputmode="numeric" placeholder="Мұғалім коды" aria-label="Мұғалім коды"><button class="btn sm" id="rst" type="button">Ашу</button></div>
+  <p class="muted" id="pinMsg" style="font-size:13px;margin-top:6px"></p>
+ </details>
+</section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+// Ортақ база баптауы (екі сайтта бірдей болуы шарт)
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'pareto-sprint-shared';
+let db = null, auth = null, currentUser = null;
+
+async function initFirebase() {
+  try {
+    if (typeof __firebase_config !== 'undefined') {
+      const firebaseConfig = JSON.parse(__firebase_config);
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        await signInWithCustomToken(auth, __initial_auth_token);
+      } else {
+        await signInAnonymously(auth);
+      }
+      currentUser = auth.currentUser;
+    }
+  } catch (err) {
+    console.warn("Offline mode:", err);
+  }
+}
+
+const PIN = '1414', N = 10, T = 40;
+const Q = [
+ {t:'Өндірістік процесс моделінде мақсаттық функция нені көрсетеді?',o:['Оңтайландырылатын көрсеткішті (мысалы, пайданы)','Ресурстардың шектеулерін','Өнім түрлерінің санын','Цехтағы жұмысшылар тізімін'],e:'Мақсаттық функция — біз максимум немесе минимум іздейтін көрсеткіш: пайда, шығын, уақыт т.б.'},
+ {t:'(3; 3) нүктесі мүмкін шешім бе?',x:'<p class="f">4x₁ + 2x₂ ≤ 20<br>2x₁ + 2x₂ ≤ 12<br>x₁, x₂ ≥ 0</p>',o:['Иә, екі шектеу де орындалады','Жоқ, бірінші шектеу бұзылады','Жоқ, екінші шектеу бұзылады','Жоқ, екеуі де бұзылады'],e:'4·3 + 2·3 = 18 ≤ 20 және 2·3 + 2·3 = 12 ≤ 12. Екеуі де орындалады.'},
+ {t:'Сызықтық модельде оңтайлы шешім әдетте қай жерде болады?',o:['Мүмкін шешімдер облысының төбесінде (бұрыштық нүктесінде)','Облыстың дәл ортасында','Әрқашан (0; 0) нүктесінде','Облыстан тыс жерде'],e:'Сызықтық мақсаттық функция ең үлкен (кіші) мәнін көпбұрыштың төбесінде алады.'},
+ {t:'Цех 4 үстел және 2 орындық шығарады. Пайда қанша?',x:'<p class="f">P = 30x₁ + 20x₂ (мың ₸)</p>',o:['160 мың ₸','140 мың ₸','180 мың ₸','120 мың ₸'],e:'P = 30·4 + 20·2 = 120 + 40 = 160 мың ₸.'},
+ {t:'Пайда ↑ (көбейту керек), қалдық ↓ (азайту керек). Қай жоспар басым?',x:'<table><tr><th>Жоспар</th><th>Пайда</th><th>Қалдық, т</th></tr><tr><td>A</td><td>50</td><td>8</td></tr><tr><td>B</td><td>55</td><td>7</td></tr></table>',o:['B жоспары A-дан басым','A жоспары B-дан басым','Салыстыруға болмайды','Екеуі бірдей'],e:'B-да пайда көп те, қалдық аз. Екі критерий бойынша да жақсы — B басым (доминант).'},
+ {t:'Пайда ↑, қалдық ↓. Бұл екі жоспар туралы не айтуға болады?',x:'<table><tr><th>Жоспар</th><th>Пайда</th><th>Қалдық, т</th></tr><tr><td>C</td><td>60</td><td>10</td></tr><tr><td>D</td><td>45</td><td>6</td></tr></table>',o:['Ешқайсысы басым емес, екеуі де Парето-оңтайлы болуы мүмкін','C жоспары басым','D жоспары басым','Екеуі де жарамсыз'],e:'C пайдада ұтады, D қалдықта ұтады. Бірін-бірі басып тұрған жоқ — бұл критерийлер қайшылығы.'},
+ {t:'Парето-оңтайлы шешім дегеніміз —',o:['Бір критерийді жақсарту үшін басқасын міндетті түрде нашарлату керек болатын шешім','Барлық критерийлер бір мезгілде максимум болатын шешім','Ең арзан шешім','Кездейсоқ таңдалған шешім'],e:'Парето нүктесінде «бәрін бірден жақсарту» мүмкін емес: бір нәрсені ұтсаң, екіншісінен ұтыласың.'},
+ {t:'Салмақтық біріктіру әдісі. Жалпы баға F неге тең?',x:'<p class="f">f₁′ = 0,8 &nbsp; f₂′ = 0,5<br>w₁ = 0,6 &nbsp; w₂ = 0,4<br>F = w₁f₁′ + w₂f₂′</p>',o:['0,68','0,65','0,62','1,30'],e:'F = 0,6·0,8 + 0,4·0,5 = 0,48 + 0,20 = 0,68.'},
+ {t:'Бас критерий әдісінде не істейміз?',o:['Бір критерийді оңтайландырамыз, қалғандарын шектеуге айналдырамыз','Барлық критерийді жай қосып шығамыз','Екінші критерийді мүлдем елемейміз','Жоспарды жеребе арқылы таңдаймыз'],e:'Мысалы: клиент рейтингін максимумдаймыз, бірақ пайда ≥ 140 болуы шарт.'},
+ {t:'Идеал нүкте дегеніміз —',o:['Әр критерий жеке-жеке ең жақсы мәнін алатын нүкте (көбіне қол жетпейді)','Кез келген оңтайлы шешім','Координаттар басы (0; 0)','Ең көп өнім шығатын нүкте'],e:'Идеал нүктеде барлық критерий өз максимумында. Критерийлер қайшы болса, ол мүмкін шешімдер облысынан тыс жатады.'},
+ {t:'Пайда ↑, қалдық ↓. Қай жоспарлар басылған (доминацияланған)?',x:'<table><tr><th>Жоспар</th><th>Пайда</th><th>Қалдық, т</th></tr><tr><td>P1</td><td>40</td><td>9</td></tr><tr><td>P2</td><td>50</td><td>8</td></tr><tr><td>P3</td><td>55</td><td>7</td></tr><tr><td>P4</td><td>35</td><td>4</td></tr></table>',o:['P1 және P2','Тек P4','Тек P3','Ешқайсысы'],e:'P3 пайдасы көп әрі қалдығы аз, сондықтан P1 мен P2-ні басады. P4-тің қалдығы ең аз, ол басылмаған.'},
+ {t:'Минимумдалатын критерийді нормалау: f′ = f_min / f. Қалдық 8 т, ең аз қалдық 4 т. f′ = ?',o:['0,5','2','0,8','0,25'],e:'f′ = 4 / 8 = 0,5. Нормалаудан кейін «1» — ең жақсы мән.'}
+];
+
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let S = null, timer = null, left = T;
+
+function show(id) {
+  for (const s of ['s-start', 's-q', 's-end']) $(s).classList.toggle('hide', s !== id);
+  window.scrollTo(0, 0);
+}
+
+function hero() {
+  const g = $('hero');
+  const X = v => 30 + v * 42, Y = v => 165 - v * 22;
+  const grid = [...Array(8)].map((_, i) => `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(7)}" stroke="currentColor" opacity=".12"/>`).join('') +
+               [...Array(8)].map((_, i) => `<line x1="${X(0)}" y1="${Y(i)}" x2="${X(6.5)}" y2="${Y(i)}" stroke="currentColor" opacity=".12"/>`).join('');
+  g.innerHTML = grid + `<polygon points="${X(0)},${Y(0)} ${X(5)},${Y(0)} ${X(4)},${Y(2)} ${X(0)},${Y(6)}" fill="#2453e6" fill-opacity=".22" stroke="#2453e6" stroke-width="2"/>
+  <line x1="${X(4)}" y1="${Y(2)}" x2="${X(0)}" y2="${Y(6)}" stroke="#ff5a3c" stroke-width="5" stroke-linecap="round"/>
+  <line x1="${X(0)}" y1="${Y(0)}" x2="${X(6.4)}" y2="${Y(0)}" stroke="currentColor" stroke-width="1.5"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(6.9)}" stroke="currentColor" stroke-width="1.5"/>
+  ${[[4,2,'C'],[0,6,'D'],[5,0,'B']].map(([a,b,n])=>`<circle cx="${X(a)}" cy="${Y(b)}" r="6" fill="${n=='B'?'#2453e6':'#ff5a3c'}" stroke="#fff" stroke-width="2"/><text x="${X(a)+10}" y="${Y(b)-8}" font-size="13" font-weight="700" fill="currentColor">${n}</text>`).join('')}
+  <text x="${X(6.2)}" y="${Y(0)+16}" font-size="12" fill="currentColor">x₁</text><text x="${X(0)-22}" y="${Y(6.6)}" font-size="12" fill="currentColor">x₂</text>
+  <text x="${X(2.3)}" y="${Y(4.6)}" font-size="12" font-weight="600" fill="#ff5a3c">Парето шекарасы</text>`;
+  g.style.color = 'var(--ink)';
+}
+
+async function syncStudentProgress() {
+  if (!db || !currentUser || !S) return;
+  try {
+    const pts = score();
+    const okCount = S.ans.filter(a => a.ok).length;
+    const sec = S.done ? Math.round((S.t1 - S.t0) / 1000) : Math.round((Date.now() - S.t0) / 1000);
+    const verifyCode = S.done ? code(S.name + '|' + S.grp + '|' + pts + '|' + S.t1) : 'ОЙЫНДА';
+    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'pareto_sessions', S.sessionId);
+    await setDoc(docRef, {
+      sessionId: S.sessionId,
+      uid: currentUser.uid,
+      name: S.name,
+      grp: S.grp,
+      score: pts,
+      correctCount: okCount,
+      answeredCount: S.ans.length,
+      totalQuestions: N,
+      durationSec: sec,
+      status: S.done ? 'finished' : 'in_progress',
+      verifyCode: verifyCode,
+      startedAt: S.t0,
+      finishedAt: S.t1 || null,
+      updatedAt: Date.now()
+    });
+  } catch (err) {
+    console.error("Sync error:", err);
+  }
+}
+
+function start(e) {
+  e.preventDefault();
+  const name = $('name').value.trim(), grp = $('grp').value.trim();
+  if (name.length < 2 || !grp) { $('name').focus(); return; }
+  const qs = shuffle(Q.map((q, i) => i)).slice(0, N).map(i => {
+    const q = Q[i];
+    const order = shuffle(q.o.map((_, k) => k));
+    return { i, order };
+  });
+  const sessionId = 'ses_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+  S = { sessionId, name, grp, qs, k: 0, ans: [], t0: Date.now(), done: false };
+  syncStudentProgress();
+  show('s-q');
+  ask();
+}
+
+function ask() {
+  const it = S.qs[S.k], q = Q[it.i];
+  $('qn').textContent = S.k + 1;
+  $('pts').textContent = score();
+  $('qt').textContent = q.t;
+  $('qx').innerHTML = q.x ? `<div class="box">${q.x}</div>` : '';
+  $('opts').innerHTML = it.order.map((k, n) => `<button class="opt" type="button" data-k="${k}"><span>${'ABCD'[n]}</span>${esc(q.o[k])}</button>`).join('');
+  $('fb').innerHTML = '';
+  $('next').classList.add('hide');
+  left = T;
+  tick();
+  clearInterval(timer);
+  timer = setInterval(() => { left--; tick(); if (left <= 0) answer(-1); }, 1000);
+}
+
+function tick() {
+  $('tm').textContent = Math.max(left, 0);
+  $('tbar').style.width = (Math.max(left, 0) / T * 100) + '%';
+}
+
+function score() {
+  return S.ans.filter(a => a.ok).length * 3;
+}
+
+function answer(k) {
+  clearInterval(timer);
+  if (S.ans.length > S.k) return;
+  const it = S.qs[S.k], q = Q[it.i], ok = k === 0;
+  S.ans.push({ i: it.i, k, ok, s: T - Math.max(left, 0) });
+  syncStudentProgress();
+  for (const b of $('opts').children) {
+    b.disabled = true;
+    const bk = +b.dataset.k;
+    if (bk === 0) b.classList.add('ok');
+    else if (bk === k) b.classList.add('bad');
+  }
+  $('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><b>${ok ? 'Дұрыс! +3 балл' : (k < 0 ? 'Уақыт бітті' : 'Қате')}</b>${esc(q.e)}</div>`;
+  $('pts').textContent = score();
+  const nb = $('next');
+  nb.textContent = S.k === N - 1 ? 'Нәтижені көру' : 'Келесі сұрақ';
+  nb.classList.remove('hide');
+  nb.focus();
+}
+
+function next() {
+  S.k++;
+  if (S.k >= N) finish();
+  else ask();
+}
+
+function code(s) {
+  let h = 7;
+  for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return 'PS-' + h.toString(36).toUpperCase().slice(-5);
+}
+
+async function finish() {
+  if (!S.done) {
+    S.done = true;
+    S.t1 = Date.now();
+  }
+  const pts = score(), ok = S.ans.filter(a => a.ok).length, sec = Math.round((S.t1 - S.t0) / 1000);
+  $('fin').textContent = pts;
+  $('who').textContent = S.name;
+  $('grpOut').textContent = 'Топ: ' + S.grp;
+  $('code').textContent = code(S.name + '|' + S.grp + '|' + pts + '|' + S.t1);
+  $('dots').innerHTML = S.ans.map(a => `<i class="${a.ok ? 'y' : ''}" title="${a.ok ? 'дұрыс' : 'қате'}"></i>`).join('');
+  $('stat').textContent = `Дұрыс жауап: ${ok} / ${N} · Уақыт: ${Math.floor(sec / 60)} мин ${sec % 60} с`;
+  show('s-end');
+
+  if (db && currentUser) {
+    $('sync-status').textContent = '⏳ Нәтиже жіберілуде...';
+    await syncStudentProgress();
+    $('sync-status').textContent = '✓ Нәтиже мұғалім тақтасына сәтті сақталды';
+  } else {
+    $('sync-status').textContent = 'Офлайн режим: экранды мұғалімге көрсетіңіз';
+  }
+}
+
+function resetStudent() {
+  if ($('pin').value.trim() === PIN) {
+    S = null;
+    $('pin').value = '';
+    $('pinMsg').textContent = '';
+    $('f-start').reset();
+    show('s-start');
+  } else {
+    $('pinMsg').textContent = 'Код қате.';
+  }
+}
+
+hero();
+$('f-start').addEventListener('submit', start);
+$('opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b && !b.disabled) answer(+b.dataset.k); });
+$('next').addEventListener('click', next);
+$('rst').addEventListener('click', resetStudent);
+
+window.addEventListener('load', initFirebase);
+</script>
+</body>
+</html>
